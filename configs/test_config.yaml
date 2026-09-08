@@ -27,6 +27,3 @@ output:
   save_sr_images: true
   save_metrics_csv: true
   save_metrics_json: true
-
-seed: 12345
-

@@ -251,6 +251,7 @@ class NoisePredictorInference:
         seed = self.config["inference"].get("seed", 12345)
         torch.manual_seed(seed)
         np.random.seed(seed)
+        self.seed = seed
 
         # Inference config (must be set before model initialization)
         self.num_steps = self.config["inference"]["num_steps"]
@@ -292,6 +293,7 @@ class NoisePredictorInference:
             f"  - Color correction: {'enabled' if self.color_correction else 'disabled'}"
         )
         print(f"  - Mode: {self.mode}")
+        print(f"  - Seed: {self.seed}")
 
     def _resolve_device(self, requested_device):
         """Resolve runtime device with safe CUDA fallback."""

@@ -328,11 +328,6 @@ class SRTester:
         with open(config_path, "r", encoding="utf-8") as f:
             self.config = yaml.safe_load(f)
 
-        # Set random seed
-        seed = self.config.get("seed", 12345)
-        torch.manual_seed(seed)
-        np.random.seed(seed)
-
         # Device
         self.device = self.config.get("device", "cuda")
         if self.device == "cuda" and not torch.cuda.is_available():
