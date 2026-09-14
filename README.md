@@ -1,18 +1,6 @@
-# LPNSR: Optimal Noise-Guided Diffusion Image Super-Resolution Via Learnable Noise Prediction
+# LPNSR: Learnable Noise Prediction for Diffusion-Based Image Super-Resolution
 
-A diffusion-based image super-resolution method that learns to predict optimal noise maps for efficient sampling.
-
----
-
-> Diffusion-based image super-resolution (SR) aims to reconstruct high-resolution (HR) images from low-resolution (LR) observations.
-> However, the inherent randomness injected during the reverse diffusion process causes the performance of diffusion-based SR models to vary significantly across different sampling runs, particularly when the sampling trajectory is compressed into a limited number of steps.
-  A critical yet underexplored question is: what is the optimal noise to inject at each intermediate diffusion step? In this paper, we establish a theoretical framework that derives the closed-form analytical solution for optimal intermediate noise in diffusion models from a maximum likelihood estimation perspective, revealing a consistent conditional dependence structure that generalizes across diffusion paradigms. 
-  We instantiate this framework under the residual-shifting diffusion paradigm and accordingly design an LR-guided multi-input-aware noise predictor to replace random Gaussian noise.
-  We further mitigate initialization bias with a high-quality pre-upsampling network. The compact 4-step trajectory uniquely enables end-to-end optimization of the entire reverse chain, which is computationally prohibitive for conventional long-trajectory diffusion models. Extensive experiments demonstrate that LPNSR achieves state-of-the-art perceptual performance on both synthetic and real-world datasets, without relying on any large-scale text-to-image priors.
-
-📄 **Paper:** [arXiv:2603.21045](https://arxiv.org/abs/2603.21045)
-
----
+[![Paper](https://img.shields.io/badge/arXiv-2603.21045-b31b1b.svg)](https://arxiv.org/abs/2603.21045)
 
 ## Visual Results
 
@@ -70,7 +58,7 @@ pip install -r requirements.txt
 # Linux/headless environments: remove the GUI OpenCV wheel that may be
 # installed transitively by basicsr/facexlib, then restore the headless wheel.
 pip uninstall -y opencv-python
-pip install --force-reinstall opencv-python-headless==4.12.0.88
+pip install --force-reinstall opencv-python-headless
 
 # Install xformers for acceleration
 pip install xformers==0.0.33.post2
@@ -78,17 +66,17 @@ pip install xformers==0.0.33.post2
 
 ## Pre-trained Models
 
-Download all pre-trained models from [Hugging Face](https://huggingface.co/mirpri/LPNSR) or [腾讯微云](https://share.weiyun.com/2P35qGWJ) (password: `qdhijm`), and place them in the `pretrained/` folder (you can change the weights path in `configs/inference.yaml`) :
+Download all the required weights from the [Releases](https://github.com/Faze-Hsw/LPNSR/releases) page of this repository, and place them in the `pretrained/` folder (you can change the weights path in `configs/inference.yaml`):
 
 | Model                                                 | Description |
 |-------------------------------------------------------|-------------|
 | `autoencoder_vq_f4.pth`                               | VQGAN encoder/decoder (4x spatial compression) |
 | `resshift_realsrx4_s4_v3.pth`                         | Pre-trained ResShift UNet |
-| `noise_predictor_v2.pth`                              | Trained noise predictor |
-| `noise_predictor_v3.safetensors`                      | Trained noise predictor (safetensors, used by `configs/inference.yaml`) |
+| `noise_predictor_v2.pth`                              | V2 version of the noise predictor (End-to-end supervised training.) |
+| `noise_predictor_v3.safetensors`                      | V3 version of the noise predictor (trained on a larger dataset) (End-to-end supervised training.) |
+| `residual.safetensors`                                | Residual corrector (Mean-correction training.) |
 
-All the required weights can now be found in the Release of this repository.
-Note: The baseline noise_predictor.pth is the exact model checkpoint used for the experiments presented in the paper. The v2 version computes GAN loss in the latent space, and achieves better generation quality.
+Note: The baseline `noise_predictor.pth` is the exact model checkpoint used for the experiments presented in the paper. The v2 version computes GAN loss in the latent space, and achieves better generation quality.
 
 
 ## Quick Start
@@ -105,7 +93,7 @@ python inference.py -i [image folder/image path] -o [output folder]
 python test.py --lq_folder [lq image folder] --gt_folder [gt image folder] --output_folder [output folder]
 ```
 
-Computes PSNR (Y), SSIM (Y), LPIPS, DISTS, NIQE, MUSIQ, MANIQA and CLIPIQA per image, plus dataset-level FID when GT images are provided. Metrics are saved to `metrics.csv` / `metrics.json` together with the SR images in the output folder.
+Computes PSNR (Y), SSIM (Y), LPIPS, DISTS, MUSIQ, MANIQA and CLIPIQA per image, plus dataset-level FID when GT images are provided. Metrics are saved to `metrics.csv` / `metrics.json` together with the SR images in the output folder.
 
 **Note:** If only LQ images are provided (without GT reference images), only no-reference metrics will be computed.
 
@@ -123,7 +111,7 @@ Computes PSNR (Y), SSIM (Y), LPIPS, DISTS, NIQE, MUSIQ, MANIQA and CLIPIQA per i
 python trainer.py
 ```
 
-Training is iteration-based (`training.iterations`, default 200000 optimizer steps). The noise predictor can be warm-started from a pretrained checkpoint via `noise_predictor.pretrained_path` in `configs/trainer.yaml` (set it to `null` to train from scratch). Validation on `assets/validate_lq` / `assets/validate_gt` (PSNR, SSIM, LPIPS, DISTS, NIQE, MUSIQ, MANIQA, CLIPIQA) runs automatically every `save_freq` steps.
+Training is iteration-based (`training.iterations`, default 200000 optimizer steps). Validation on `assets/validate_lq` / `assets/validate_gt` (PSNR, SSIM, LPIPS, DISTS, MUSIQ, MANIQA, CLIPIQA) runs automatically every `save_freq` steps.
 
 ### :whale: Resume from Interruption
 
@@ -131,21 +119,11 @@ Training is iteration-based (`training.iterations`, default 200000 optimizer ste
 python trainer.py --resume experiments/noise_predictor/checkpoints/training_state_stepXXXXX.pth
 ```
 
-## Reproducing the results in our paper
-### :red_car: Prepare data
-Download datasets used in our paper from [Hugging Face](https://huggingface.co/datasets/mirpri/LPNSR) or [腾讯微云](https://share.weiyun.com/2P35qGWJ) (password: `qdhijm`), and place them in the `testdata/` folder
-
-### :rocket: Begin Testing
-```bash
-python test.py --lq_folder [lq image folder] --gt_folder [gt image folder]
-```
-
 ## Acknowledgement
 
 This project is based on:
 - [ResShift](https://github.com/zsyOAOA/ResShift) - Efficient diffusion model for image SR
 - [BasicSR](https://github.com/XPixelGroup/BasicSR) - Basic super-resolution toolbox
-- [SwinIR](https://github.com/JingyunLiang/SwinIR) - Swin Transformer for image super-resolution
 - [Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN) - Degradation simulation
 
 Thanks for these awesome works.
