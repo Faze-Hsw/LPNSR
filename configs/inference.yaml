@@ -1,5 +1,5 @@
 model:
-  noise_predictor_path: "pretrained/noise_predictor_v3.safetensors"
+  noise_predictor_path: "pretrained/noise_predictor.safetensors"
   residual_path: "pretrained/residual.safetensors"
   resshift_path: "pretrained/resshift_realsrx4_s4_v3.pth"
   vae_path: "pretrained/autoencoder_vq_f4.pth"
