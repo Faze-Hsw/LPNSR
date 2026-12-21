@@ -1,11 +1,4 @@
 opts:
-  dir_paths: []
-  txt_file_path: []
-  im_exts: ['png', 'jpg', 'JPEG']
-
-  io_backend:
-    type: disk
-
   blur_kernel_size: 21
   kernel_list: ['iso', 'aniso', 'generalized_iso', 'generalized_aniso', 'plateau_iso', 'plateau_aniso']
   kernel_prob: [0.45, 0.25, 0.12, 0.03, 0.12, 0.03]
@@ -23,12 +16,6 @@ opts:
   betap_range2: [1, 2.0]
 
   final_sinc_prob: 0.8
-
-  gt_size: 256
-  crop_pad_size: 300
-  use_hflip: False
-  use_rot: False
-  rescale_gt: True
 
 degradation:
   sf: 4
@@ -59,7 +46,3 @@ degradation:
   gray_noise_prob2: 0.4
 
   jpeg_range2: [30, 95]
-
-  gt_size: 256
-  resize_back: False
-  use_sharp: False
